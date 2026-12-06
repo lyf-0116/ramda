@@ -1,8 +1,27 @@
 var {all, compose , difference , equals , head , identity , is , isEmpty , length , uniq , unnest , collectBy} = require('../source/index.js');
 var fc = require('fast-check');
 var {spy} = require('sinon');
+var eq = require('./shared/eq.js');
+var assert = require('assert');
 
 describe('collectBy', function() {
+
+  it('keeps prototype-name and integer-like keys in first-seen order', function() {
+    var xs = ['2', 'A', '__proto__', '2', 'toString', '1', 'A'];
+    eq(collectBy(identity, xs), [
+      ['2', '2'], ['A', 'A'], ['__proto__'], ['toString'], ['1']
+    ]);
+  });
+
+  it('retains distinct symbol groups', function() {
+    if (typeof Symbol !== 'function') { return; }
+    var first = Symbol('group');
+    var second = Symbol('group');
+    var groups = collectBy(identity, [first, 'group', second, first]);
+    eq(groups, [[first, first], ['group'], [second]]);
+    assert.strictEqual(groups[0][0], first);
+    assert.strictEqual(groups[2][0], second);
+  });
 
   it('returns a list of lists', function() {
     fc.assert(fc.property(fc.array(fc.nat()), function(xs) {

@@ -34,6 +34,19 @@ describe('groupBy', function() {
     eq(R.groupBy(R.prop('x'), []), {});
   });
 
+  it('keeps first-seen order for integer-looking labels', function() {
+    eq(R.keys(R.groupBy(R.identity, ['2', 'A', '1', '__proto__', 'toString'])), [
+      '2', 'A', '1', '__proto__', 'toString'
+    ]);
+  });
+
+  it('groups keys that also exist on Object.prototype', function() {
+    var grouped = R.groupBy(R.identity, ['__proto__', 'toString', 'constructor', '__proto__']);
+    eq(grouped.__proto__, ['__proto__', '__proto__']);
+    eq(grouped.toString, ['toString']);
+    eq(grouped.constructor, ['constructor']);
+  });
+
   it('dispatches on transformer objects in list position', function() {
     var byType = R.prop('type');
     var xf = {
@@ -49,6 +62,20 @@ describe('groupBy', function() {
     var expected = {even: [2, 4, 6, 8], odd: [1, 3, 5, 7, 9]};
     eq(R.into({}, R.groupBy(evenOdd), R.range(1, 10)), expected);
     eq(R.transduce(R.groupBy(evenOdd), (result, input) => {result[input[0]] = input[1]; return result;}, {}, R.range(1, 10)), expected);
+  });
+
+  it('keeps first-seen order and prototype-name keys when transducing', function() {
+    var input = ['2', 'A', '__proto__', 'toString', '2', 'A'];
+    eq(R.into([], R.groupBy(R.identity), input), [
+      ['2', ['2', '2']],
+      ['A', ['A', 'A']],
+      ['__proto__', ['__proto__']],
+      ['toString', ['toString']]
+    ]);
+
+    var grouped = R.into({}, R.groupBy(R.identity), ['__proto__', 'ordinary', '__proto__']);
+    eq(grouped.__proto__, ['__proto__', '__proto__']);
+    eq(grouped.ordinary, ['ordinary']);
   });
 
 });

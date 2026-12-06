@@ -21,6 +21,15 @@ var _stepCatString = {
 var _stepCatObject = {
   '@@transducer/init': Object,
   '@@transducer/step': function(result, input) {
+    if (_isArrayLike(input) && input[0] === '__proto__') {
+      Object.defineProperty(result, '__proto__', {
+        configurable: true,
+        enumerable: true,
+        value: input[1],
+        writable: true
+      });
+      return result;
+    }
     return _objectAssign(
       result,
       _isArrayLike(input) ? objOf(input[0], input[1]) : input

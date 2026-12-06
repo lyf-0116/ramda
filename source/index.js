@@ -77,6 +77,7 @@ export { default as forEach } from './forEach.js';
 export { default as forEachObjIndexed } from './forEachObjIndexed.js';
 export { default as fromPairs } from  './fromPairs.js';
 export { default as groupBy } from './groupBy.js';
+export { default as groupByPage } from './groupByPage.js';
 export { default as groupWith } from './groupWith.js';
 export { default as gt } from './gt.js';
 export { default as gte } from './gte.js';

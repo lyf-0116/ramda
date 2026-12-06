@@ -1,7 +1,7 @@
 import _clone from './internal/_clone.js';
 import _curryN from './internal/_curryN.js';
 import _dispatchable from './internal/_dispatchable.js';
-import _has from './internal/_has.js';
+import _orderedObject from './internal/_orderedObject.js';
 import _reduced from './internal/_reduced.js';
 import _xReduce from './internal/_xReduce.js';
 import _xreduceBy from './internal/_xreduceBy.js';
@@ -54,17 +54,18 @@ import _xwrap from './internal/_xwrap.js';
  */
 var reduceBy = _curryN(4, [], _dispatchable([], _xreduceBy,
   function reduceBy(valueFn, valueAcc, keyFn, list) {
+    var group = _orderedObject();
     var xf = _xwrap(function(acc, elt) {
       var key = keyFn(elt);
-      var value = valueFn(_has(key, acc) ? acc[key] : _clone(valueAcc, false), elt);
+      var value = valueFn(group.has(key) ? group.get(key) : _clone(valueAcc, false), elt);
 
       if (value && value['@@transducer/reduced']) {
         return _reduced(acc);
       }
 
-      acc[key] = value;
+      group.set(key, value);
       return acc;
     });
-    return _xReduce(xf, {}, list);
+    return _xReduce(xf, group.object, list);
   }));
 export default reduceBy;

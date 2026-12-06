@@ -33,14 +33,24 @@ import _reduce from './internal/_reduce.js';
  *      //   [ {type: 'dinner', item: '🍝'} ] ]
  */
 var collectBy = _curry2(function collectBy(fn, list) {
-  var group = _reduce(function(o, x) {
+  var groups = new Map();
+  var order = [];
+  _reduce(function(_, x) {
     var tag = fn(x);
-    if (o[tag] === undefined) { o[tag] = []; }
-    o[tag].push(x);
-    return o;
-  }, {}, list);
-  var newList = [];
-  for (var tag in group) { newList.push(group[tag]); }
-  return newList;
+    var id = typeof tag === 'symbol' ? tag : String(tag);
+    if (!groups.has(id)) {
+      groups.set(id, []);
+      order[order.length] = id;
+    }
+    groups.get(id).push(x);
+  }, null, list);
+
+  var collected = [];
+  var idx = 0;
+  while (idx < order.length) {
+    collected[collected.length] = groups.get(order[idx]);
+    idx += 1;
+  }
+  return collected;
 });
 export default collectBy;
