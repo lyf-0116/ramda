@@ -19,4 +19,12 @@ describe('_curry2', function() {
     eq(g(_, _)(_)(1, 2), [1, 2]);
     eq(g(_, _)(_, 2)(1), [1, 2]);
   });
+
+  it('forwards extra arguments', function() {
+    var f = function() { return Array.prototype.slice.call(arguments); };
+    var g = _curry2(f);
+
+    eq(g(1, 2, 3, 4), [1, 2, 3, 4]);
+    eq(g(_, 2, 3)(1, 4), [1, 2, 3, 4]);
+  });
 });

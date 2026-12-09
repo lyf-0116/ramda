@@ -1,6 +1,6 @@
-import _arity from './internal/_arity.js';
 import _curry1 from './internal/_curry1.js';
 import _curry2 from './internal/_curry2.js';
+import _arityN from './internal/_arityN.js';
 import _curryN from './internal/_curryN.js';
 
 
@@ -50,6 +50,6 @@ var curryN = _curry2(function curryN(length, fn) {
   if (length === 1) {
     return _curry1(fn);
   }
-  return _arity(length, _curryN(length, [], fn));
+  return _arityN(length, _curryN(length, [], fn));
 });
 export default curryN;

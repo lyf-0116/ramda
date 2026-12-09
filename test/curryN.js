@@ -105,4 +105,16 @@ describe('curryN', function() {
     eq(g(1)(2)(3, 4), [1, 2, 3, 4]);
   });
 
+  it('supports arities greater than ten', function() {
+    var f = function() { return Array.prototype.slice.call(arguments); };
+    var g = R.curryN(11, f);
+    var _ = R.__;
+
+    eq(g.length, 11);
+    eq(g(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    eq(g(_, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)(1),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  });
+
 });

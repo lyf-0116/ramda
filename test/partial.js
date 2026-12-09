@@ -21,4 +21,28 @@ describe('partial', function() {
     eq(g.length, 1);
   });
 
+  it('supports R.__ placeholder in bound arguments', function() {
+    var f = function() { return Array.prototype.slice.call(arguments); };
+    var _ = R.__;
+    var g = R.partial(f, [_, 2, 3]);
+
+    eq(g.length, 1);
+    eq(g(1), [1, 2, 3]);
+    eq(g(1, 4, 5), [1, 2, 3, 4, 5]);
+  });
+
+  it('waits for all bound placeholders before invoking', function() {
+    var f = function(a, b, c) {
+      void a;
+      void b;
+      void c;
+      return Array.prototype.slice.call(arguments);
+    };
+    var _ = R.__;
+    var g = R.partial(f, [_, 2]);
+
+    eq(g.length, 2);
+    eq(g(1)(3), [1, 2, 3]);
+  });
+
 });

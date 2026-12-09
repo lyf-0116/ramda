@@ -1,3 +1,5 @@
+import _arityN from './_arityN.js';
+import _curryN from './_curryN.js';
 import _isPlaceholder from './_isPlaceholder.js';
 
 
@@ -11,10 +13,24 @@ import _isPlaceholder from './_isPlaceholder.js';
  */
 export default function _curry1(fn) {
   return function f1(a) {
-    if (arguments.length === 0 || _isPlaceholder(a)) {
+    if (arguments.length === 0) {
       return f1;
-    } else {
-      return fn.apply(this, arguments);
     }
+    if (_isPlaceholder(a)) {
+      if (arguments.length === 1) {
+        return f1;
+      }
+      return _arityN(1, _curryN(1, [], fn)).apply(this, arguments);
+    }
+    if (arguments.length > 1) {
+      var idx = 1;
+      while (idx < arguments.length) {
+        if (_isPlaceholder(arguments[idx])) {
+          return _arityN(1, _curryN(1, [], fn)).apply(this, arguments);
+        }
+        idx += 1;
+      }
+    }
+    return fn.apply(this, arguments);
   };
 }

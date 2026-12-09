@@ -1,5 +1,5 @@
-import _curry1 from './_curry1.js';
-import _curry2 from './_curry2.js';
+import _arityN from './_arityN.js';
+import _curryN from './_curryN.js';
 import _isPlaceholder from './_isPlaceholder.js';
 
 
@@ -12,6 +12,15 @@ import _isPlaceholder from './_isPlaceholder.js';
  * @return {Function} The curried function.
  */
 export default function _curry3(fn) {
+  var curried;
+
+  function applyGeneric(context, args) {
+    if (curried === undefined) {
+      curried = _arityN(3, _curryN(3, [], fn));
+    }
+    return curried.apply(context, args);
+  }
+
   return function f3(a, b, c) {
     switch (arguments.length) {
       case 0:
@@ -19,31 +28,34 @@ export default function _curry3(fn) {
       case 1:
         return _isPlaceholder(a)
           ? f3
-          : _curry2(function(_b, _c) { return fn(a, _b, _c); });
+          : _arityN(2, _curryN(3, [a], fn));
       case 2:
-        return _isPlaceholder(a) && _isPlaceholder(b)
-          ? f3
-          : _isPlaceholder(a)
-            ? _curry2(function(_a, _c) { return fn(_a, b, _c); })
-            : _isPlaceholder(b)
-              ? _curry2(function(_b, _c) { return fn(a, _b, _c); })
-              : _curry1(function(_c) { return fn(a, b, _c); });
+        if (_isPlaceholder(a) && _isPlaceholder(b)) {
+          return f3;
+        }
+        if (!_isPlaceholder(a) && !_isPlaceholder(b)) {
+          return _arityN(1, _curryN(3, [a, b], fn));
+        }
+        return applyGeneric(this, arguments);
       default:
-        return _isPlaceholder(a) && _isPlaceholder(b) && _isPlaceholder(c)
-          ? f3
-          : _isPlaceholder(a) && _isPlaceholder(b)
-            ? _curry2(function(_a, _b) { return fn(_a, _b, c); })
-            : _isPlaceholder(a) && _isPlaceholder(c)
-              ? _curry2(function(_a, _c) { return fn(_a, b, _c); })
-              : _isPlaceholder(b) && _isPlaceholder(c)
-                ? _curry2(function(_b, _c) { return fn(a, _b, _c); })
-                : _isPlaceholder(a)
-                  ? _curry1(function(_a) { return fn(_a, b, c); })
-                  : _isPlaceholder(b)
-                    ? _curry1(function(_b) { return fn(a, _b, c); })
-                    : _isPlaceholder(c)
-                      ? _curry1(function(_c) { return fn(a, b, _c); })
-                      : fn(a, b, c);
+        if (_isPlaceholder(a) && _isPlaceholder(b) && _isPlaceholder(c) &&
+            arguments.length === 3) {
+          return f3;
+        }
+        if (!_isPlaceholder(a) && !_isPlaceholder(b) && !_isPlaceholder(c)) {
+          if (arguments.length === 3) {
+            return fn(a, b, c);
+          }
+          var idx = 3;
+          while (idx < arguments.length) {
+            if (_isPlaceholder(arguments[idx])) {
+              return applyGeneric(this, arguments);
+            }
+            idx += 1;
+          }
+          return fn.apply(this, arguments);
+        }
+        return applyGeneric(this, arguments);
     }
   };
 }

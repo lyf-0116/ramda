@@ -21,4 +21,19 @@ describe('partialRight', function() {
     eq(g.length, 1);
   });
 
+  it('supports R.__ placeholder in bound arguments', function() {
+    var f = function(a, b, c) {
+      void a;
+      void b;
+      void c;
+      return Array.prototype.slice.call(arguments);
+    };
+    var _ = R.__;
+    var g = R.partialRight(f, [_, 3]);
+
+    eq(g.length, 2);
+    eq(g(1, 2), [1, 2, 3]);
+    eq(g(1, 2, 4), [1, 2, 4, 3]);
+  });
+
 });
